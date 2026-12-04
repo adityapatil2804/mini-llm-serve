@@ -1,0 +1,109 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "dtype": "fp16",
+  "hf_baseline": [
+    {
+      "batch": 1,
+      "tok_s": 18.690684743264274
+    },
+    {
+      "batch": 16,
+      "tok_s": 269.6336263719733
+    },
+    {
+      "batch": 64,
+      "tok_s": 745.2645378621464
+    }
+  ],
+  "batch_scaling": [
+    {
+      "max_batch": 1,
+      "achieved_batch": 1,
+      "tok_s": 28.06089741516693,
+      "mean_latency_s": 20.863826978124848
+    },
+    {
+      "max_batch": 8,
+      "achieved_batch": 8,
+      "tok_s": 244.20683482572377,
+      "mean_latency_s": 18.73329004746914
+    },
+    {
+      "max_batch": 16,
+      "achieved_batch": 16,
+      "tok_s": 444.56211826681755,
+      "mean_latency_s": 11.505251674499817
+    },
+    {
+      "max_batch": 32,
+      "achieved_batch": 32,
+      "tok_s": 650.796235378854,
+      "mean_latency_s": 9.470563946500022
+    },
+    {
+      "max_batch": 64,
+      "achieved_batch": 64,
+      "tok_s": 862.8228453926961,
+      "mean_latency_s": 9.494159391281059
+    }
+  ],
+  "context_scaling": [
+    {
+      "prompt_len": 256,
+      "achieved_batch": 16,
+      "tok_s": 274.6923954452349,
+      "mean_ttft_s": 0.937996459249689,
+      "per_user_decode_tok_s": 22.583190914218925
+    },
+    {
+      "prompt_len": 1024,
+      "achieved_batch": 16,
+      "tok_s": 139.36349677017242,
+      "mean_ttft_s": 2.536680921062498,
+      "per_user_decode_tok_s": 13.095368870990585
+    },
+    {
+      "prompt_len": 1900,
+      "achieved_batch": 16,
+      "tok_s": 100.34126910291121,
+      "mean_ttft_s": 3.9280776293753092,
+      "per_user_decode_tok_s": 10.03672578189013
+    }
+  ],
+  "poisson": [
+    {
+      "rate": "4/s",
+      "mode": "continuous",
+      "tok_s": 396.1422468146829,
+      "mean_ttft_s": 0.13344251641603774,
+      "mean_latency_s": 7.478630589650349,
+      "p99_latency_s": 13.167591925274737
+    },
+    {
+      "rate": "4/s",
+      "mode": "static",
+      "tok_s": 356.2742600010715,
+      "mean_ttft_s": 3.934347841166426,
+      "mean_latency_s": 10.468387654510094,
+      "p99_latency_s": 19.05535347600807
+    },
+    {
+      "rate": "16/s",
+      "mode": "continuous",
+      "tok_s": 494.3691662816792,
+      "mean_ttft_s": 2.3486528712678196,
+      "mean_latency_s": 9.240494701970963,
+      "p99_latency_s": 15.190191934662026
+    },
+    {
+      "rate": "16/s",
+      "mode": "static",
+      "tok_s": 369.80690649764693,
+      "mean_ttft_s": 7.907400878940241,
+      "mean_latency_s": 14.645580679284013,
+      "p99_latency_s": 23.156597531002646
+    }
+  ],
+  "peak_vram_gb": 6.007762944
+}

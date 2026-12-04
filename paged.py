@@ -20,6 +20,7 @@ class Request:
         self.id, self.prompt, self.max_new = rid, list(prompt_ids), max_new
         self.out, self.blocks = [], []
         self.t_first = self.t_done = None
+        self.t_arrive = 0.0
 
 
 class PagedEngine:
@@ -145,15 +146,22 @@ class PagedEngine:
 
     # ------------------------------------------------------------------ scheduler
     @torch.inference_mode()
-    def run(self, requests, max_batch=None, use_graph=True, eos=None):
-        """Continuous batching over a list of Requests. Returns wall time (s)."""
+    def run(self, requests, max_batch=None, use_graph=True, eos=None, static=False):
+        """Serve Requests (each may have .t_arrive, seconds after start). Returns wall time (s).
+        static=False: continuous batching (join/leave every step).
+        static=True : classic static batching (a new batch starts only when the current one is empty)."""
         max_batch = max_batch or self.max_batch
         assert max_batch <= self.max_batch
-        waiting, running = deque(requests), []
+        waiting = deque(sorted(requests, key=lambda r: r.t_arrive))
+        running = []
         torch.cuda.synchronize(); t0 = time.perf_counter()
         while waiting or running:
-            # admit new requests while there is batch room and enough free blocks
-            while waiting and len(running) < max_batch:
+            now = time.perf_counter() - t0
+            if not running and waiting and waiting[0].t_arrive > now:      # idle: wait for next arrival
+                time.sleep(waiting[0].t_arrive - now)
+            can_admit = (not static) or (not running)
+            while can_admit and waiting and len(running) < max_batch \
+                    and waiting[0].t_arrive <= time.perf_counter() - t0:
                 r = waiting[0]
                 total = len(r.prompt) + r.max_new
                 assert total <= self.max_ctx, f"request {r.id} longer than max_ctx"
@@ -169,10 +177,14 @@ class PagedEngine:
                 else:
                     running.append(r)
             if not running:
-                assert not waiting, "not enough KV blocks for a single request"
-                break
+                w = waiting[0] if waiting else None
+                if w and w.t_arrive <= time.perf_counter() - t0 \
+                        and math.ceil((len(w.prompt) + w.max_new) / self.bs) > len(self.free):
+                    raise RuntimeError("not enough KV blocks for a single request")
+                continue
             # one batched decode step for every running request
             B = len(running)
+            self.max_seen_batch = max(getattr(self, "max_seen_batch", 0), B)
             Bb = next(b for b in self.b_buckets if b >= B)
             pos = [len(r.prompt) + len(r.out) - 1 for r in running]    # position of the token we feed
             C = next(c for c in self.c_buckets if c > max(pos))
