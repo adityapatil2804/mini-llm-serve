@@ -1,0 +1,25 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "results": [
+    {
+      "engine": "ours_sequential",
+      "requests": 64,
+      "output_tokens": 8575,
+      "wall_s": 74.02,
+      "throughput_tok_s": 115.8,
+      "ttft_p50_ms": 19.4,
+      "ttft_p90_ms": 40.0,
+      "peak_mem_MB": 726
+    },
+    {
+      "engine": "hf_sequential",
+      "requests": 64,
+      "output_tokens": 8575,
+      "wall_s": 104.43,
+      "throughput_tok_s": 82.1,
+      "ttft_p50_ms": 15.1,
+      "ttft_p90_ms": 41.5,
+      "peak_mem_MB": 528
+    }
+  ]
+}
